@@ -4,6 +4,9 @@ common:
   sysbuild: true
   tags: mbox
   timeout: 30
+  harness: pytest
+  harness_config: &pytest_defaults
+    pytest_dut_scope: session
 tests:
   sample.drivers.mbox:
     filter: dt_compat_enabled("vnd,mbox-consumer")
@@ -16,15 +19,9 @@ tests:
       - nrf54lv10dk/nrf54lv10a/cpuapp
       - nrf7120dk/nrf7120/cpuapp
       - nrf7120dk/nrf7120e/cpuapp
+      - rpi_pico2/rp2350a/m33_0
     integration_platforms:
       - nrf5340bsim/nrf5340/cpuapp
-    harness: console
-    harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Pong \\(on channel.*\\)"
-        - "Ping \\(on channel.*\\)"
 
   sample.drivers.mbox.nrf54h20_app_ppr:
     platform_allow:
@@ -36,13 +33,11 @@ tests:
       - mbox_EXTRA_DTC_OVERLAY_FILE="boards/nrf54h20dk_nrf54h20_cpuapp_cpuppr.overlay"
       - SB_CONF_FILE=sysbuild/nrf54h20dk_nrf54h20_cpuppr.conf
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 15\\)"
-        - "Pong \\(on channel 18\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=15
+        - --pong-channel=18
 
   sample.drivers.mbox.nrf54h20_app_flpr:
     platform_allow:
@@ -54,13 +49,11 @@ tests:
       - mbox_EXTRA_DTC_OVERLAY_FILE="boards/nrf54h20dk_nrf54h20_cpuapp_cpuflpr.overlay"
       - SB_CONF_FILE=sysbuild/nrf54h20dk_nrf54h20_cpuflpr.conf
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 16\\)"
-        - "Pong \\(on channel 14\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=16
+        - --pong-channel=14
 
   sample.drivers.mbox.nrf54h20_app_rad:
     platform_allow:
@@ -71,13 +64,11 @@ tests:
       - mbox_CONFIG_SOC_NRF54H20_CPURAD_ENABLE=y
       - SB_CONF_FILE=sysbuild/nrf54h20dk_nrf54h20_cpurad.conf
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 12\\)"
-        - "Pong \\(on channel 18\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=12
+        - --pong-channel=18
 
   sample.drivers.mbox.nrf54l:
     platform_allow:
@@ -93,13 +84,11 @@ tests:
       - nrf7120dk/nrf7120e/cpuapp
     extra_args: mbox_SNIPPET=nordic-flpr
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 21\\)"
-        - "Pong \\(on channel 20\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=21
+        - --pong-channel=20
 
   sample.drivers.mbox.nrf54l_no_multithreading:
     platform_allow:
@@ -116,13 +105,11 @@ tests:
       - mbox_CONFIG_MULTITHREADING=n
       - remote_CONFIG_MULTITHREADING=n
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 21\\)"
-        - "Pong \\(on channel 20\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=21
+        - --pong-channel=20
 
   sample.drivers.mbox.nrf54l_remote_no_multithreading:
     platform_allow:
@@ -138,13 +125,11 @@ tests:
       - mbox_SNIPPET=nordic-flpr
       - remote_CONFIG_MULTITHREADING=n
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 21\\)"
-        - "Pong \\(on channel 20\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=21
+        - --pong-channel=20
 
   sample.drivers.mbox.imxrt118x.flash:
     platform_allow:
@@ -158,13 +143,11 @@ tests:
       - CONFIG_CM7_BOOT_FROM_FLASH=y
       - remote_CONFIG_CM7_BOOT_FROM_FLASH=y
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 1\\)"
-        - "Pong \\(on channel 0\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=1
+        - --pong-channel=0
 
   sample.drivers.mbox.imxrt118x.hyperram:
     platform_allow:
@@ -177,10 +160,21 @@ tests:
       - remote_EXTRA_DTC_OVERLAY_FILE=cm7_code_hyperram.overlay
       - EXTRA_DTC_OVERLAY_FILE=cm33_sram_dtcm.overlay
     sysbuild: true
-    harness: console
     harness_config:
-      type: multi_line
-      ordered: false
-      regex:
-        - "Ping \\(on channel 1\\)"
-        - "Pong \\(on channel 0\\)"
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=1
+        - --pong-channel=0
+
+  sample.drivers.mbox.rp2350:
+    platform_allow:
+      - rpi_pico2/rp2350a/m33_0
+    integration_platforms:
+      - rpi_pico2/rp2350a/m33_0
+    extra_args:
+      - mbox_SNIPPET=rp2xxx-cpu1
+    harness_config:
+      <<: *pytest_defaults
+      pytest_args:
+        - --ping-channel=0
+        - --pong-channel=0
